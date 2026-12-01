@@ -54,12 +54,26 @@ export class PortfolioView {
     }
 
     renderProjects(projectsSection) {
+        const cardsHTML = projectsSection.items.length
+            ? `<div class="projects-grid">
+                ${projectsSection.items.map(project => `
+                    <a href="${project.url}" target="_blank" rel="noopener" class="project-card">
+                        <div class="project-card-header">
+                            <h3>${project.name}</h3>
+                        </div>
+                        <p class="project-desc">${project.description}</p>
+                    </a>
+                `).join('')}
+               </div>`
+            : `<p class="projects-empty">Nenhum projeto encontrado.</p>`;
+
         return `
             <section class="projects-section">
                 <div class="section-heading">
                     <h2>${projectsSection.title}</h2>
                     <span class="status-badge">${projectsSection.status}</span>
                 </div>
+                ${cardsHTML}
             </section>
         `;
     }

@@ -4,8 +4,10 @@ export class PortfolioController {
         this.view = view;
     }
 
-    init() {
-        const data = this.model.getData();
-        this.view.render(data);
+    async init() {
+        this.view.render(this.model.getData());
+
+        await this.model.fetchGithubProjects();
+        this.view.render(this.model.getData());
     }
 }

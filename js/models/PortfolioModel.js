@@ -1,5 +1,11 @@
 export class PortfolioModel {
     constructor() {
+        // usuário do GitHub
+        this.githubUsername = "nicolasaludwig";
+
+        // nome dos repositórios que deseja exibir
+        this.allowedRepos = ["Kinetic"];
+
         this.data = {
             header: {
                 logoSrc: "images/Sem título-3.png",
@@ -25,8 +31,8 @@ export class PortfolioModel {
             },
             projectsSection: {
                 title: "Projetos",
-                status: "EM ANDAMENTO",
-                items: [] // Adicione objetos { title, description, url } quando tiver projetos
+                status: "CARREGANDO...",
+                items: []
             }
         };
     }
@@ -35,7 +41,31 @@ export class PortfolioModel {
         return this.data;
     }
 
-    addProject(project) {
-        this.data.projectsSection.items.push(project);
+    async fetchGithubProjects() {
+        try {
+            const response = await fetch(
+                `https://api.github.com/users/${this.githubUsername}/repos?per_page=100`
+            );
+
+            if (!response.ok) throw new Error("Erro ao buscar repositórios no GitHub");
+
+            const repos = await response.json();
+            const allowedLower = this.allowedRepos.map(name => name.toLowerCase());
+
+            this.data.projectsSection.items = repos
+                .filter(repo => allowedLower.includes(repo.name.toLowerCase()))
+                .map(repo => ({
+                    name: repo.name,
+                    description: repo.description || "Sem descrição informada no GitHub.",
+                    language: repo.language || "Código",
+                    url: repo.html_url
+                }));
+
+            const count = this.data.projectsSection.items.length;
+            this.data.projectsSection.status = count === 1 ? "1 PROJETO" : `${count} PROJETOS`;
+        } catch (error) {
+            console.error(error);
+            this.data.projectsSection.status = "INDISPONÍVEL";
+        }
     }
 }
