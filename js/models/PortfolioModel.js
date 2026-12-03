@@ -1,9 +1,7 @@
 export class PortfolioModel {
     constructor() {
-        // usuário do GitHub
         this.githubUsername = "nicolasaludwig";
 
-        // nome dos repositórios que deseja exibir
         this.allowedRepos = ["Kinetic"];
 
         this.data = {
@@ -32,6 +30,8 @@ export class PortfolioModel {
             projectsSection: {
                 title: "Projetos",
                 status: "CARREGANDO...",
+                isLoading: true,
+                skeletonCount: 2,
                 items: []
             }
         };
@@ -43,9 +43,13 @@ export class PortfolioModel {
 
     async fetchGithubProjects() {
         try {
-            const response = await fetch(
+            // Delay mínimo de 500ms para o Ghost Loading não piscar rápido demais
+            const minDelay = new Promise(resolve => setTimeout(resolve, 500));
+            const request = fetch(
                 `https://api.github.com/users/${this.githubUsername}/repos?per_page=100`
             );
+
+            const [response] = await Promise.all([request, minDelay]);
 
             if (!response.ok) throw new Error("Erro ao buscar repositórios no GitHub");
 
@@ -66,6 +70,8 @@ export class PortfolioModel {
         } catch (error) {
             console.error(error);
             this.data.projectsSection.status = "INDISPONÍVEL";
+        } finally {
+            this.data.projectsSection.isLoading = false;
         }
     }
 }

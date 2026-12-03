@@ -1,3 +1,4 @@
+/* Design Minimalista e Limpo - Sem excessos */
 :root {
     --bg-color: #0b0f19;
     --card-bg: #111827;
@@ -50,6 +51,11 @@ body {
     height: 90px;
     width: auto;
     object-fit: contain;
+    transition: transform 0.3s ease;
+}
+
+.logo-image:hover {
+    transform: scale(1.03);
 }
 
 .site-url {
@@ -58,6 +64,11 @@ body {
     font-family: monospace;
     letter-spacing: 0.5px;
     text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.site-url:hover {
+    color: var(--accent-light);
 }
 
 /* Hero Section */
@@ -108,6 +119,8 @@ body {
 }
 
 .btn {
+    position: relative;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -116,8 +129,13 @@ body {
     font-size: 0.85rem;
     font-weight: 600;
     text-decoration: none;
-    transition: background 0.2s, border-color 0.2s;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s ease, box-shadow 0.2s;
     cursor: pointer;
+    user-select: none;
+}
+
+.btn:active {
+    transform: scale(0.96) !important;
 }
 
 .btn-primary {
@@ -128,6 +146,7 @@ body {
 
 .btn-primary:hover {
     background-color: #e5e7eb;
+    box-shadow: 0 4px 14px rgba(255, 255, 255, 0.12);
 }
 
 .social-links {
@@ -162,12 +181,23 @@ body {
     overflow: hidden;
     border: 1px solid var(--border-color);
     background: #1f2937;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    will-change: transform;
+}
+
+.photo-container:hover {
+    border-color: rgba(96, 165, 250, 0.4);
 }
 
 .photo-container img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.photo-container:hover img {
+    transform: scale(1.04);
 }
 
 .photo-prompt {
@@ -176,6 +206,19 @@ body {
     display: flex;
     align-items: center;
     gap: 6px;
+    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: 6px;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.photo-prompt:hover {
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.photo-prompt svg {
+    animation: floatArrow 2s ease-in-out infinite;
 }
 
 /* Projetos */
@@ -214,6 +257,8 @@ body {
 }
 
 .project-card {
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -223,13 +268,36 @@ body {
     border: 1px solid var(--border-color);
     text-decoration: none;
     color: var(--text-main);
-    transition: border-color 0.2s, background 0.2s, transform 0.2s;
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    will-change: transform;
+}
+
+/* Spotlight seguindo o cursor no card */
+.project-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        260px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(96, 165, 250, 0.12),
+        transparent 60%
+    );
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.project-card:hover::before {
+    opacity: 1;
 }
 
 .project-card:hover {
-    border-color: var(--accent-light);
-    background: rgba(255, 255, 255, 0.05);
-    transform: translateY(-2px);
+    border-color: rgba(96, 165, 250, 0.5);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.project-card:active {
+    transform: scale(0.98) !important;
 }
 
 .project-card-header {
@@ -265,6 +333,134 @@ body {
     margin-top: 20px;
     font-size: 0.85rem;
     color: var(--text-muted);
+}
+
+/* Ghost Loading (Skeleton) */
+.skeleton-card {
+    padding: 18px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.skeleton-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.skeleton-line {
+    border-radius: 6px;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.04) 25%,
+        rgba(255, 255, 255, 0.1) 50%,
+        rgba(255, 255, 255, 0.04) 75%
+    );
+    background-size: 200% 100%;
+    animation: ghostShimmer 1.4s infinite linear;
+}
+
+.skeleton-title {
+    width: 45%;
+    height: 16px;
+}
+
+.skeleton-badge {
+    width: 60px;
+    height: 18px;
+}
+
+.skeleton-text {
+    width: 100%;
+    height: 12px;
+}
+
+.skeleton-text.short {
+    width: 72%;
+}
+
+@keyframes ghostShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* Animação de Entrada (Stagger) */
+.anim-hidden {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.anim-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Ripple On Click */
+.ripple {
+    position: absolute;
+    border-radius: 50%;
+    transform: scale(0);
+    background: rgba(255, 255, 255, 0.3);
+    animation: rippleEffect 0.55s linear;
+    pointer-events: none;
+}
+
+.btn-primary .ripple {
+    background: rgba(11, 15, 25, 0.2);
+}
+
+@keyframes rippleEffect {
+    to {
+        transform: scale(3.5);
+        opacity: 0;
+    }
+}
+
+/* Pulso de destaque nos botões de contato */
+.pulse-highlight {
+    animation: pulseGlow 0.8s ease;
+}
+
+@keyframes pulseGlow {
+    0% { box-shadow: 0 0 0 0 rgba(96, 165, 250, 0.6); border-color: var(--accent-light); }
+    70% { box-shadow: 0 0 0 10px rgba(96, 165, 250, 0); border-color: var(--accent-light); }
+    100% { box-shadow: 0 0 0 0 rgba(96, 165, 250, 0); }
+}
+
+@keyframes floatArrow {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(4px); }
+}
+
+/* Toast Flutuante */
+.toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(17, 24, 39, 0.92);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    color: var(--text-main);
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 1000;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
 }
 
 /* Responsivo */

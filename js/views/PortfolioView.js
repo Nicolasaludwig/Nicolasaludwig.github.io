@@ -42,7 +42,7 @@ export class PortfolioView {
                     <div class="photo-container">
                         <img src="${hero.photoSrc}" alt="${hero.photoAlt}">
                     </div>
-                    <div class="photo-prompt">
+                    <div class="photo-prompt" title="Ir para contatos">
                         ${hero.photoPrompt}
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M12 5v14M19 12l-7 7-7-7"/>
@@ -53,28 +53,52 @@ export class PortfolioView {
         `;
     }
 
-    renderProjects(projectsSection) {
-        const cardsHTML = projectsSection.items.length
-            ? `<div class="projects-grid">
-                ${projectsSection.items.map(project => `
-                    <a href="${project.url}" target="_blank" rel="noopener" class="project-card">
-                        <div class="project-card-header">
-                            <h3>${project.name}</h3>
+    renderSkeletons(count) {
+        return `
+            <div class="projects-grid">
+                ${Array.from({ length: count }).map(() => `
+                    <div class="skeleton-card" aria-hidden="true">
+                        <div class="skeleton-header">
+                            <div class="skeleton-line skeleton-title"></div>
+                            <div class="skeleton-line skeleton-badge"></div>
                         </div>
-                        <p class="project-desc">${project.description}</p>
-                    </a>
+                        <div class="skeleton-line skeleton-text"></div>
+                        <div class="skeleton-line skeleton-text short"></div>
+                    </div>
                 `).join('')}
-               </div>`
-            : `<p class="projects-empty">Nenhum projeto encontrado.</p>`;
+            </div>
+        `;
+    }
+
+    renderProjectsContent(projectsSection) {
+        let bodyHTML = '';
+
+        if (projectsSection.isLoading) {
+            bodyHTML = this.renderSkeletons(projectsSection.skeletonCount);
+        } else if (projectsSection.items.length) {
+            bodyHTML = `
+                <div class="projects-grid">
+                    ${projectsSection.items.map(project => `
+                        <a href="${project.url}" target="_blank" rel="noopener" class="project-card">
+                            <div class="project-card-header">
+                                <h3>${project.name}</h3>
+                                
+                            </div>
+                            <p class="project-desc">${project.description}</p>
+                        </a>
+                    `).join('')}
+                </div>
+            `;
+        } else {
+            bodyHTML = `<p class="projects-empty">Nenhum projeto encontrado.</p>`;
+        }
 
         return `
-            <section class="projects-section">
-                <div class="section-heading">
-                    <h2>${projectsSection.title}</h2>
-                    <span class="status-badge">${projectsSection.status}</span>
-                </div>
-                ${cardsHTML}
-            </section>
+            <div class="section-heading">
+                <h2>${projectsSection.title}</h2>
+                <span class="status-badge">${projectsSection.status}</span>
+            </div>
+            ${bodyHTML}
         `;
     }
 
@@ -82,7 +106,17 @@ export class PortfolioView {
         this.root.innerHTML = `
             ${this.renderHeader(data.header)}
             ${this.renderHero(data.hero)}
-            ${this.renderProjects(data.projectsSection)}
+            <section id="projects-section" class="projects-section">
+                ${this.renderProjectsContent(data.projectsSection)}
+            </section>
         `;
+    }
+
+    // Atualiza somente a seção de projetos sem recarregar o resto da página
+    updateProjects(projectsSection) {
+        const section = document.querySelector('#projects-section');
+        if (section) {
+            section.innerHTML = this.renderProjectsContent(projectsSection);
+        }
     }
 }
