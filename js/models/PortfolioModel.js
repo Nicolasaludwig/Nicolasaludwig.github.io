@@ -16,7 +16,7 @@ export class PortfolioModel {
                 titlePrefix: "A vida é desejo,",
                 titleHighlight: "não significado",
                 description: "Sou estudante de Informática e apaixonado por tecnologia, design e comunicação digital. Aqui você encontra um pouco do meu trabalho, projetos e o que me move.",
-                resumeUrl: "https://drive.google.com/file/d/18zvf2cSTsJyb_KJgo6caxqnkSBlXhxOQ/view?usp=sharing",
+                resumeUrl: "https://drive.google.com/file/d/1gBXOyzhrKGWGP5fv_DdJNy7hji4xVHjd/view?usp=drivesdk",
                 resumeLabel: "meu currículo",
                 socialLinks: [
                     { label: "carrd", url: "https://naludwig.carrd.io", external: true },
